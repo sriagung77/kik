@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KIK Interaktif - Kewirausahaan SMK 11</title>
+    <!-- Memuat Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Memuat Icon Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'kik-primary': '#4338ca', // Indigo 700
+                        'kik-accent': '#f59e0b',  // Amber 500
+                        'kik-bg': '#f3f4f6', // Light gray background
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* CSS Kustom untuk Animasi dan Desain */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--kik-bg);
+        }
+
+        /* Animasi Kunci untuk Ikon Rocket (Representasi Inovasi) */
+        @keyframes pulse-rocket {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.05);
+                opacity: 0.9;
+            }
+        }
+
+        .animated-rocket {
+            animation: pulse-rocket 2s infinite ease-in-out;
+        }
+
+        /* Styling Quiz Feedback */
+        .correct-answer {
+            background-color: #d1fae5; /* Green 100 */
+            border-color: #10b981; /* Green 500 */
+        }
+        .incorrect-answer {
+            background-color: #fee2e2; /* Red 100 */
+            border-color: #ef4444; /* Red 500 */
+        }
+
+        /* Styling Navigasi Aktif */
+        .nav-link.active {
+            background-color: #fef3c7; /* Amber 100 */
+            color: #b45309; /* Amber 700 */
+            font-weight: 600;
+            border-left: 4px solid #f59e0b;
+        }
+
+        /* Desain Card Materi */
+        .materi-card {
+            transition: all 0.3s ease;
+        }
+        .materi-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Kontainer Utama Aplikasi -->
+    <div class="flex flex-1 max-w-7xl mx-auto w-full bg-white shadow-xl rounded-xl my-6 overflow-hidden">
+
+        <!-- Sidebar Navigasi (Static) -->
+        <aside class="w-64 bg-gray-50 p-6 flex-shrink-0 border-r border-gray-200 hidden md:block">
+            <h1 class="text-2xl font-extrabold text-kik-primary mb-8 border-b pb-2">KIK App</h1>
+            <nav class="space-y-2">
+                <a href="#" onclick="renderPage('home')" id="nav-home" class="nav-link active flex items-center p-3 rounded-lg text-gray-700 hover:bg-gray-100 transition duration-150">
+                    <i data-lucide="home" class="w-5 h-5 mr-3"></i> Beranda
+                </a>
+                <a href="#" onclick="renderPage('materi-list')" id="nav-materi" class="nav-link flex items-center p-3 rounded-lg text-gray-700 hover:bg-gray-100 transition duration-150">
+                    <i data-lucide="book-open-check" class="w-5 h-5 mr-3"></i> Daftar Materi
+                </a>
+                <a href="#" onclick="renderPage('quiz')" id="nav-quiz" class="nav-link flex items-center p-3 rounded-lg text-gray-700 hover:bg-gray-100 transition duration-150">
+                    <i data-lucide="pencil-line" class="w-5 h-5 mr-3"></i> Uji Kompetensi (Quiz)
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Konten Utama (Dinamic Content Area) -->
+        <main id="app-content" class="flex-1 p-6 md:p-10 overflow-y-auto">
+            <!-- Konten akan dimuat di sini oleh JavaScript -->
+        </main>
+    </div>
+
+    <!-- JavaScript Aplikasi Interaktif -->
+    <script>
+        // Data Aplikasi
+        const APP_DATA = {
+            materi: [
+                { id: 'bab1', title: 'Bab 1: Dasar & Konsep Kewirausahaan', icon: 'zap', 
+                  content: `
+                    <p class="mb-4">Kewirausahaan (Entrepreneurship) adalah kemampuan berpikir dan bertindak kreatif, inovatif, dan berani mengambil risiko untuk menciptakan peluang baru.</p>
+                    <h4 class="text-xl font-semibold text-kik-primary mt-6 mb-3">Pilar Kewirausahaan</h4>
+                    <div class="space-y-3">
+                        <div class="p-3 bg-indigo-50 rounded-lg border border-indigo-200">
+                            <h5 class="font-bold flex items-center"><i data-lucide="lightbulb" class="w-5 h-5 text-yellow-600 mr-2"></i> Kreativitas</h5>
+                            <p class="text-sm text-gray-700">Kemampuan menghasilkan ide baru.</p>
+                        </div>
+                        <div class="p-3 bg-indigo-50 rounded-lg border border-indigo-200">
+                            <h5 class="font-bold flex items-center"><i data-lucide="rocket" class="w-5 h-5 text-kik-accent mr-2"></i> Inovasi</h5>
+                            <p class="text-sm text-gray-700">Menerapkan ide kreatif menjadi nilai tambah yang dapat diperjualbelikan.</p>
+                        </div>
+                        <div class="p-3 bg-indigo-50 rounded-lg border border-indigo-200">
+                            <h5 class="font-bold flex items-center"><i data-lucide="shield-half" class="w-5 h-5 text-red-600 mr-2"></i> Keberanian Mengambil Risiko</h5>
+                            <p class="text-sm text-gray-700">Kesiapan menghadapi ketidakpastian dalam berbisnis.</p>
+                        </div>
+                    </div>
+                  `
+                },
+                { id: 'bab2', title: 'Bab 2: Business Model Canvas (BMC)', icon: 'layout-grid', 
+                  content: `
+                    <p class="mb-4">BMC adalah alat strategis untuk menggambarkan model bisnis baru atau yang sudah ada dalam sembilan blok bangunan yang saling terhubung.</p>
+                    <h4 class="text-xl font-semibold text-kik-primary mt-6 mb-3">9 Blok BMC</h4>
+                    <ul class="space-y-2 list-disc list-inside text-gray-700">
+                        <li>Customer Segments (Siapa pelanggan kita?)</li>
+                        <li>Value Propositions (Nilai apa yang kita berikan?)</li>
+                        <li>Channels (Bagaimana produk sampai ke pelanggan?)</li>
+                        <li>Customer Relationships (Bagaimana kita berinteraksi?)</li>
+                        <li>Revenue Streams (Dari mana uang didapat?)</li>
+                        <li>Key Resources (Aset utama yang dibutuhkan?)</li>
+                        <li>Key Activities (Aktivitas terpenting yang dilakukan?)</li>
+                        <li>Key Partnerships (Siapa mitra utama kita?)</li>
+                        <li>Cost Structure (Biaya apa saja yang dikeluarkan?)</li>
+                    </ul>
+                    <div class="mt-6 p-4 bg-yellow-100 rounded-lg border border-yellow-300 flex items-start">
+                        <i data-lucide="info" class="w-5 h-5 text-yellow-700 mr-3 mt-1 flex-shrink-0"></i>
+                        <p class="text-sm text-yellow-800">Visualisasi BMC membantu wirausaha melihat gambaran besar dan menemukan celah inovasi.</p>
+                    </div>
+                  `
+                },
+                { id: 'bab3', title: 'Bab 3: Analisis Pasar dan Kompetitor', icon: 'bar-chart-3', 
+                  content: `
+                    <p class="mb-4">Memahami pasar adalah kunci untuk memastikan produk atau layanan Anda memiliki permintaan dan dapat bersaing.</p>
+                    <h4 class="text-xl font-semibold text-kik-primary mt-6 mb-3">Analisis SWOT</h4>
+                    <p class="mb-2">Alat untuk mengevaluasi kekuatan (Strengths), kelemahan (Weaknesses), peluang (Opportunities), dan ancaman (Threats) dalam proyek bisnis.</p>
+                    <table class="w-full text-sm text-left text-gray-700 rounded-lg overflow-hidden border">
+                        <thead class="text-xs text-white uppercase bg-kik-primary">
+                            <tr>
+                                <th scope="col" class="px-6 py-3">Internal</th>
+                                <th scope="col" class="px-6 py-3">Eksternal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="bg-white border-b hover:bg-gray-50">
+                                <td class="px-6 py-4 font-medium text-gray-900">Strengths (Kekuatan)</td>
+                                <td class="px-6 py-4">Opportunities (Peluang)</td>
+                            </tr>
+                            <tr class="bg-white hover:bg-gray-50">
+                                <td class="px-6 py-4 font-medium text-gray-900">Weaknesses (Kelemahan)</td>
+                                <td class="px-6 py-4">Threats (Ancaman)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                  `
+                }
+            ],
+            quiz: [
+                {
+                    question: "Apa kemampuan inti yang menjadi fondasi untuk menghasilkan ide baru dan orisinal dalam kewirausahaan?",
+                    options: ["Manajemen", "Kreativitas", "Inovasi", "Keberanian"],
+                    answer: "Kreativitas"
+                },
+                {
+                    question: "Blok dalam Business Model Canvas (BMC) yang menjelaskan nilai unik yang ditawarkan kepada pelanggan adalah...",
+                    options: ["Key Resources", "Customer Segments", "Value Propositions", "Channels"],
+                    answer: "Value Propositions"
+                },
+                {
+                    question: "Aspek mana dari analisis SWOT yang tergolong faktor Internal?",
+                    options: ["Peluang (Opportunities)", "Ancaman (Threats)", "Kelemahan (Weaknesses)", "Pasar"],
+                    answer: "Kelemahan (Weaknesses)"
+                },
+                {
+                    question: "Mengubah ide kreatif menjadi produk atau layanan yang memiliki nilai jual disebut...",
+                    options: ["Branding", "Inovasi", "Perencanaan", "Eksplorasi"],
+                    answer: "Inovasi"
+                }
+            ]
+        };
+
+        const appContent = document.getElementById('app-content');
+        let quizResult = [];
+        let currentQuizIndex = 0;
+        let score = 0;
+
+        // Fungsi untuk mengupdate tampilan navigasi yang aktif
+        function updateActiveNav(pageId) {
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+
+            let navId = '';
+            if (pageId.startsWith('bab')) {
+                navId = 'nav-materi';
+            } else if (pageId === 'materi-list') {
+                navId = 'nav-materi';
+            } else if (pageId === 'quiz') {
+                navId = 'nav-quiz';
+            } else {
+                navId = 'nav-home';
+            }
+            const activeLink = document.getElementById(navId);
+            if (activeLink) {
+                activeLink.classList.add('active');
+            }
+        }
+
+        // Fungsi utama untuk me-render konten
+        function renderPage(pageId, data = null) {
+            updateActiveNav(pageId);
+            appContent.innerHTML = '';
+            let html = '';
+
+            switch (pageId) {
+                case 'home':
+                    html = renderHome();
+                    break;
+                case 'materi-list':
+                    html = renderMateriList();
+                    break;
+                case 'quiz':
+                    currentQuizIndex = 0;
+                    score = 0;
+                    quizResult = [];
+                    html = renderQuizIntro();
+                    break;
+                case 'start-quiz':
+                    html = renderQuizQuestion();
+                    break;
+                case 'quiz-result':
+                    html = renderQuizResult();
+                    break;
+                default:
+                    if (pageId.startsWith('bab')) {
+                        const materi = APP_DATA.materi.find(m => m.id === pageId);
+                        if (materi) {
+                            html = renderMateriDetail(materi);
+                        }
+                    }
+            }
+            appContent.innerHTML = html;
+            // Inisialisasi ulang icon Lucide setelah konten baru dimuat
+            lucide.createIcons();
+        }
+
+        // 1. Render Beranda (Visual Menarik)
+        function renderHome() {
+            return `
+                <div class="text-center py-12 md:py-16 bg-white rounded-xl shadow-lg">
+                    <div class="flex justify-center mb-8">
+                        <i data-lucide="rocket" class="w-20 h-20 text-kik-accent animated-rocket p-3 bg-kik-accent/10 rounded-full"></i>
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-extrabold text-gray-900 mb-4">
+                        Selamat Datang, Guru Muda Inovator!
+                    </h2>
+                    <p class="text-xl text-gray-600 max-w-3xl mx-auto mb-8">
+                        Jelajahi materi Kreativitas, Inovasi, dan Kewirausahaan (KIK) Kelas 11 SMK. Mari kita ubah ide menjadi aksi nyata.
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-4xl mx-auto mt-10">
+                        <!-- Visual Representasi KIK -->
+                        ${renderHomeCard('kreatif', 'Sumbangkan Ide', 'lightbulb', 'yellow-500')}
+                        ${renderHomeCard('inovasi', 'Wujudkan Solusi', 'zap', 'kik-accent')}
+                        ${renderHomeCard('usaha', 'Jalankan Bisnis', 'dollar-sign', 'kik-primary')}
+                    </div>
+                    <button onclick="renderPage('materi-list')" class="mt-12 inline-flex items-center bg-kik-primary hover:bg-indigo-800 text-white font-bold py-3 px-8 rounded-full transition duration-300 transform hover:scale-105 shadow-lg">
+                        <i data-lucide="book" class="w-5 h-5 mr-2"></i> Mulai Belajar Sekarang!
+                    </button>
+                </div>
+            `;
+        }
+
+        // Fungsi Pembantu untuk Kartu Beranda
+        function renderHomeCard(id, title, icon, color) {
+            return `
+                <div class="p-5 bg-kik-bg rounded-xl border border-gray-200 shadow-md">
+                    <i data-lucide="${icon}" class="w-8 h-8 text-${color} mb-3"></i>
+                    <h4 class="font-bold text-lg text-gray-900">${title}</h4>
+                    <p class="text-sm text-gray-600">${id === 'kreatif' ? 'Berpikir out-of-the-box.' : id === 'inovasi' ? 'Terapkan solusi yang efektif.' : 'Kelola risiko dan keuntungan.'}</p>
+                </div>
+            `;
+        }
+
+        // 2. Render Daftar Materi
+        function renderMateriList() {
+            let listHtml = APP_DATA.materi.map(materi => `
+                <div onclick="renderPage('${materi.id}')" class="materi-card bg-white p-6 rounded-xl shadow-md border-l-4 border-kik-accent cursor-pointer flex items-center justify-between">
+                    <div class="flex items-center">
+                        <i data-lucide="${materi.icon}" class="w-6 h-6 text-kik-primary mr-4"></i>
+                        <span class="text-xl font-semibold text-gray-800">${materi.title}</span>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-5 h-5 text-gray-500"></i>
+                </div>
+            `).join('');
+
+            return `
+                <h2 class="text-3xl font-bold text-gray-900 mb-8 border-b pb-4">Daftar Bab Pembelajaran</h2>
+                <div class="space-y-4">
+                    ${listHtml}
+                </div>
+            `;
+        }
+
+        // 3. Render Detail Materi
+        function renderMateriDetail(materi) {
+            return `
+                <button onclick="renderPage('materi-list')" class="flex items-center text-kik-primary hover:text-indigo-900 mb-6 font-medium">
+                    <i data-lucide="arrow-left" class="w-4 h-4 mr-2"></i> Kembali ke Daftar Bab
+                </button>
+                <div class="bg-white p-8 rounded-xl shadow-lg border-t-4 border-kik-primary">
+                    <h2 class="text-3xl font-bold text-gray-900 mb-4">${materi.title}</h2>
+                    <div class="text-gray-700 leading-relaxed">
+                        ${materi.content}
+                    </div>
+                    <div class="mt-8 text-center">
+                        <button onclick="renderPage('quiz')" class="inline-flex items-center bg-kik-accent hover:bg-amber-600 text-white font-bold py-3 px-6 rounded-full transition duration-300 shadow-md">
+                            <i data-lucide="check-circle" class="w-5 h-5 mr-2"></i> Uji Pemahaman Anda!
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // 4. Render Intro Quiz
+        function renderQuizIntro() {
+             return `
+                <div class="text-center py-12 md:py-16 bg-white rounded-xl shadow-lg border-t-4 border-kik-accent">
+                    <i data-lucide="trophy" class="w-16 h-16 text-kik-accent mx-auto mb-4"></i>
+                    <h2 class="text-3xl font-bold text-gray-900 mb-4">Uji Kompetensi Kewirausahaan</h2>
+                    <p class="text-lg text-gray-600 max-w-2xl mx-auto mb-8">
+                        Jawab ${APP_DATA.quiz.length} pertanyaan pilihan ganda untuk menguji pemahaman Anda dari seluruh bab. Raih skor sempurna!
+                    </p>
+                    <button onclick="renderPage('start-quiz')" class="mt-4 inline-flex items-center bg-kik-primary hover:bg-indigo-800 text-white font-bold py-3 px-8 rounded-full transition duration-300 transform hover:scale-105 shadow-lg">
+                        Mulai Kuis Sekarang
+                    </button>
+                </div>
+             `;
+        }
+
+        // 5. Render Pertanyaan Kuis
+        function renderQuizQuestion() {
+            if (currentQuizIndex >= APP_DATA.quiz.length) {
+                return renderPage('quiz-result');
+            }
+
+            const q = APP_DATA.quiz[currentQuizIndex];
+            const optionsHtml = q.options.map((option, index) => `
+                <button onclick="checkAnswer(this, '${option.replace(/'/g, "\\'")}')" 
+                        class="w-full text-left p-4 mb-3 border border-gray-300 rounded-lg bg-gray-50 hover:bg-kik-accent/20 transition duration-150 shadow-sm option-button"
+                        data-option="${option.replace(/'/g, "\\'")}"
+                >
+                    <span class="font-semibold text-kik-primary mr-2">${String.fromCharCode(65 + index)}.</span> ${option}
+                </button>
+            `).join('');
+
+            return `
+                <h2 class="text-3xl font-bold text-gray-900 mb-8 border-b pb-4">Soal ${currentQuizIndex + 1} dari ${APP_DATA.quiz.length}</h2>
+                <div class="bg-white p-8 rounded-xl shadow-lg">
+                    <p class="text-xl font-medium text-gray-800 mb-6">${q.question}</p>
+                    <div id="options-container">
+                        ${optionsHtml}
+                    </div>
+                    <div id="feedback" class="mt-6 p-4 rounded-lg hidden"></div>
+                    <button id="next-button" onclick="nextQuestion()" class="mt-6 float-right inline-flex items-center bg-kik-primary hover:bg-indigo-800 text-white font-bold py-2 px-6 rounded-full transition duration-300 shadow-md hidden">
+                        Lanjut <i data-lucide="chevron-right" class="w-5 h-5 ml-2"></i>
+                    </button>
+                </div>
+            `;
+        }
+
+        // Logika Cek Jawaban
+        function checkAnswer(button, selectedOption) {
+            const q = APP_DATA.quiz[currentQuizIndex];
+            const isCorrect = selectedOption === q.answer;
+            const feedbackDiv = document.getElementById('feedback');
+            const nextButton = document.getElementById('next-button');
+
+            // Nonaktifkan semua tombol setelah memilih
+            document.querySelectorAll('.option-button').forEach(btn => {
+                btn.disabled = true;
+            });
+
+            // Tandai jawaban yang dipilih
+            button.classList.remove('bg-gray-50', 'hover:bg-kik-accent/20');
+
+            if (isCorrect) {
+                button.classList.add('correct-answer');
+                feedbackDiv.className = 'mt-6 p-4 rounded-lg correct-answer text-gray-800 font-medium';
+                feedbackDiv.innerHTML = '<div class="flex items-center"><i data-lucide="check-circle" class="w-5 h-5 mr-3 text-green-600"></i> Jawaban Anda Benar! Kerja bagus!</div>';
+                score++;
+            } else {
+                button.classList.add('incorrect-answer');
+                // Tandai jawaban yang benar
+                document.querySelectorAll('.option-button').forEach(btn => {
+                    if (btn.getAttribute('data-option') === q.answer) {
+                        btn.classList.add('correct-answer');
+                    }
+                });
+                feedbackDiv.className = 'mt-6 p-4 rounded-lg incorrect-answer text-gray-800 font-medium';
+                feedbackDiv.innerHTML = `<div class="flex items-center"><i data-lucide="x-circle" class="w-5 h-5 mr-3 text-red-600"></i> Jawaban Salah. Jawaban yang benar adalah: <span class="font-bold ml-1">${q.answer}</span></div>`;
+            }
+            
+            // Simpan hasil untuk laporan akhir
+            quizResult.push({
+                question: q.question,
+                selected: selectedOption,
+                correct: q.answer,
+                isCorrect: isCorrect
+            });
+
+            feedbackDiv.classList.remove('hidden');
+            nextButton.classList.remove('hidden');
+            lucide.createIcons(); // Re-render icons in feedback
+        }
+
+        // Lanjut ke Pertanyaan Berikutnya
+        function nextQuestion() {
+            currentQuizIndex++;
+            renderPage('start-quiz');
+        }
+
+        // 6. Render Hasil Kuis
+        function renderQuizResult() {
+            const finalScore = score;
+            const totalQuestions = APP_DATA.quiz.length;
+            const percentage = (finalScore / totalQuestions) * 100;
+            const passed = percentage >= 75;
+
+            const feedbackMessage = passed 
+                ? `<p class="text-2xl font-bold text-green-600">Luar Biasa! Anda Menguasai Materi!</p>`
+                : `<p class="text-2xl font-bold text-red-600">Tingkatkan Lagi! Jangan Menyerah!</p>`;
+            
+            const resultDetails = quizResult.map((res, index) => `
+                <div class="p-4 rounded-lg mb-4 ${res.isCorrect ? 'bg-green-50 border-green-300' : 'bg-red-50 border-red-300'} border">
+                    <p class="font-semibold text-gray-900 mb-2">Soal ${index + 1}: ${res.question}</p>
+                    <p class="text-sm">Jawaban Anda: <span class="${res.isCorrect ? 'text-green-700 font-bold' : 'text-red-700 italic'}">${res.selected}</span></p>
+                    ${!res.isCorrect ? `<p class="text-sm">Jawaban Benar: <span class="text-green-700 font-bold">${res.correct}</span></p>` : ''}
+                </div>
+            `).join('');
+
+            return `
+                <div class="text-center py-12 md:py-16 bg-white rounded-xl shadow-lg border-t-4 border-kik-primary">
+                    <i data-lucide="${passed ? 'award' : 'alert-triangle'}" class="w-16 h-16 ${passed ? 'text-kik-accent' : 'text-red-500'} mx-auto mb-4"></i>
+                    <h2 class="text-4xl font-extrabold text-gray-900 mb-4">Hasil Uji Kompetensi</h2>
+                    ${feedbackMessage}
+                    <p class="text-3xl font-extrabold mt-4 mb-8">Skor Anda: <span class="text-kik-primary">${finalScore}/${totalQuestions}</span> (${percentage.toFixed(0)}%)</p>
+                    
+                    <button onclick="renderPage('materi-list')" class="inline-flex items-center bg-kik-primary hover:bg-indigo-800 text-white font-bold py-3 px-8 rounded-full transition duration-300 transform hover:scale-105 shadow-lg">
+                        <i data-lucide="repeat" class="w-5 h-5 mr-2"></i> Coba Lagi atau Pelajari Materi
+                    </button>
+                    
+                    <div class="mt-12 text-left max-w-4xl mx-auto">
+                        <h3 class="text-2xl font-bold text-gray-900 mb-4 border-b pb-2">Detail Jawaban:</h3>
+                        ${resultDetails}
+                    </div>
+                </div>
+            `;
+        }
+
+
+        // Inisialisasi Aplikasi saat dokumen dimuat
+        document.addEventListener('DOMContentLoaded', () => {
+            renderPage('home');
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
